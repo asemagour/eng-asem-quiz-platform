@@ -4,136 +4,164 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>منصة الاختبارات التفاعلية - المهندس عاصم خالد</title>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
     <style>
         :root {
-            --primary: #2c3e50;
-            --secondary: #3498db;
-            --success: #27ae60;
+            --bg-gradient: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            --primary: #1e3c72;
+            --secondary: #00c6ff;
+            --success: #2ecc71;
             --danger: #e74c3c;
-            --light: #f8f9fa;
             --dark: #2c3e50;
-            --accent: #e67e22;
+            --light-bg: #f8fafc;
+            --accent: #f39c12;
         }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: #eef2f3;
+            font-family: 'Cairo', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
             margin: 0;
             padding: 20px;
             direction: rtl;
+            display: flex;
+            justify-content: center;
+            align-items: center;
         }
         .container {
-            max-width: 700px;
-            margin: 40px auto;
-            background: #fff;
-            padding: 30px;
-            border-radius: 14px;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
-            border-top: 5px solid var(--secondary);
+            width: 100%;
+            max-width: 750px;
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            box-sizing: border-box;
         }
         .brand-header {
             text-align: center;
-            border-bottom: 2px solid #ecf0f1;
-            padding-bottom: 15px;
-            margin-bottom: 25px;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
         }
         .logo-img {
-            width: 75px;
-            height: 75px;
+            width: 80px;
+            height: 80px;
             border-radius: 50%;
             object-fit: cover;
-            margin-bottom: 10px;
-            border: 2px solid var(--secondary);
-            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            margin-bottom: 12px;
+            border: 3px solid var(--secondary);
+            box-shadow: 0 5px 15px rgba(0,198,255,0.3);
         }
-        h1 { color: var(--primary); font-size: 24px; margin: 0 0 5px 0; }
-        .instructor-title { color: var(--accent); font-size: 16px; font-weight: bold; margin-bottom: 5px; }
-        .contact-info { color: #7f8c8d; font-size: 14px; font-weight: bold; }
-        
-        .form-group { margin-bottom: 15px; }
-        label { display: block; margin-bottom: 5px; font-weight: bold; color: var(--dark); }
+        h1 { color: var(--primary); font-size: 26px; margin: 0 0 5px 0; font-weight: 800; }
+        .instructor-title { color: var(--accent); font-size: 16px; font-weight: 700; margin-bottom: 5px; }
+        .contact-info { color: #64748b; font-size: 14px; font-weight: 600; }
+
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 700; color: var(--dark); font-size: 15px; }
         input[type="text"], textarea {
             width: 100%;
-            padding: 10px;
-            border: 1px solid #bdc3c7;
-            border-radius: 6px;
-            font-size: 15px;
+            padding: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
             box-sizing: border-box;
             font-family: inherit;
+            transition: 0.3s;
         }
-        textarea { resize: vertical; height: 90px; }
+        input[type="text"]:focus, textarea:focus {
+            border-color: var(--secondary);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(0,198,255,0.1);
+        }
+        textarea { resize: vertical; height: 110px; }
+
         .btn {
-            background: var(--success);
+            background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
             color: white;
             border: none;
-            padding: 12px 20px;
-            font-size: 16px;
-            font-weight: bold;
-            border-radius: 6px;
+            padding: 14px 20px;
+            font-size: 17px;
+            font-weight: 700;
+            border-radius: 10px;
             cursor: pointer;
             width: 100%;
             transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(0,114,255,0.3);
         }
-        .btn:hover { opacity: 0.9; }
-        .btn-secondary { background: #95a5a6; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,114,255,0.4); }
+        .btn-secondary { background: #64748b; box-shadow: none; }
 
         .quiz-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 15px;
-            font-weight: bold;
-            color: var(--secondary);
+            margin-bottom: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            background: #f1f5f9;
+            padding: 12px 18px;
+            border-radius: 10px;
+            gap: 10px;
+            flex-wrap: wrap;
         }
         .timer-box {
-            background: #fbeed5;
-            color: #c0392b;
-            padding: 5px 12px;
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 6px 14px;
             border-radius: 20px;
             font-size: 14px;
+            font-weight: 800;
         }
         .warning-box {
-            background: #fadbd8;
-            color: #922b21;
-            padding: 8px 12px;
-            border-radius: 6px;
-            margin-bottom: 15px;
-            font-size: 13px;
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #f87171;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
             display: none;
             text-align: center;
             font-weight: bold;
         }
         .question-box {
-            font-size: 18px;
+            font-size: 19px;
             color: var(--dark);
-            margin-bottom: 20px;
-            font-weight: bold;
+            margin-bottom: 25px;
+            font-weight: 700;
+            line-height: 1.6;
         }
         .options-list { list-style: none; padding: 0; }
         .option-item {
-            background: var(--light);
-            border: 1px solid #dcdde1;
-            margin-bottom: 10px;
-            padding: 12px 15px;
-            border-radius: 8px;
+            background: var(--light-bg);
+            border: 2px solid #e2e8f0;
+            margin-bottom: 12px;
+            padding: 15px 18px;
+            border-radius: 12px;
             cursor: pointer;
             transition: 0.2s;
+            font-size: 16px;
+            font-weight: 600;
+            color: #334155;
         }
-        .option-item:hover { background: #dfe6e9; }
+        .option-item:hover { background: #f1f5f9; border-color: #cbd5e1; }
         .option-item.selected {
-            background: var(--secondary);
-            color: white;
+            background: #eff6ff;
+            color: #1d4ed8;
             border-color: var(--secondary);
+            box-shadow: 0 4px 12px rgba(0,198,255,0.15);
         }
         .footer-credit {
             text-align: center;
-            margin-top: 30px;
+            margin-top: 35px;
             font-size: 13px;
-            color: #7f8c8d;
-            border-top: 1px solid #ecf0f1;
-            padding-top: 15px;
+            color: #94a3b8;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 20px;
             line-height: 1.6;
         }
-        .footer-credit span { color: var(--accent); font-weight: bold; }
+        .footer-credit span { color: var(--accent); font-weight: 700; }
     </style>
 </head>
 <body>
@@ -146,91 +174,78 @@
         <div class="contact-info">للتواصل والاستفسارات: 01020441459</div>
     </div>
 
-    <!-- شاشة دخول الطالب -->
     <div id="login-screen">
         <div class="form-group">
             <label>أدخل اسمك الثلاثي:</label>
-            <input type="text" id="student-name" placeholder=>
+            <input type="text" id="student-name" placeholder="مثال: أحمد محمد علي">
         </div>
         <div class="form-group">
             <label>أدخل كود الاختبار:</label>
-            <input type="text" id="exam-code-input" placeholder="مثال: PY101" style="text-transform: uppercase; font-weight: bold; letter-spacing: 1px;">
+            <input type="text" id="exam-code-input" placeholder="مثال: PYTH-101" style="text-transform: uppercase; font-weight: bold; letter-spacing: 1px;">
         </div>
-        <button class="btn" onclick="startQuiz()">دخول وبدء الاختبار</button>
+        <button class="btn" id="start-btn" onclick="startQuiz()">دخول وبدء الاختبار</button>
     </div>
 
-    <!-- شاشة الاختبار -->
     <div id="quiz-screen" style="display: none;">
         <div id="warning-box" class="warning-box">⚠️ تنبيه: محاولة مغادرة صفحة الاختبار ممنوعة!</div>
         <div class="quiz-header">
             <span id="question-progress">السؤال 1 من 0</span>
-            <div class="timer-box">الوقت المتبقي: <span id="time-left">35</span> ثانية</div>
+            <div class="timer-box">⏳ الوقت المتبقي للامتحان: <span id="time-left">00:00</span></div>
         </div>
         <div class="question-box" id="question-text"></div>
-        
+
         <ul class="options-list" id="options-list"></ul>
 
         <div id="essay-container" style="display: none;">
             <textarea id="essay-answer" placeholder="اكتب إجابتك هنا بالتفصيل..."></textarea>
         </div>
 
-        <button class="btn" id="next-btn" onclick="nextQuestion()" style="margin-top: 20px;">السؤال التالي</button>
+        <button class="btn" id="next-btn" onclick="nextQuestion()" style="margin-top: 25px;">السؤال التالي ➔</button>
     </div>
 
-    <!-- شاشة النتيجة -->
     <div id="result-screen" style="display: none; text-align: center;">
-        <h2 style="color: var(--success);">انتهى الاختبار بنجاح!</h2>
-        <p id="result-score" style="font-size: 18px; font-weight: bold;"></p>
-        <div id="review-container" style="text-align: right; margin-top: 20px;"></div>
-        <button class="btn btn-secondary" onclick="resetQuiz()" style="margin-top: 20px;">العودة لصفحة الدخول</button>
+        <h2 style="color: var(--success); font-size: 28px; margin-bottom: 10px;">🎉 انقضى الاختبار بنجاح!</h2>
+        <p id="result-score" style="font-size: 18px; font-weight: 700; color: var(--dark); margin-bottom: 20px;"></p>
+        <div id="review-container" style="text-align: right; margin-top: 20px; max-height: 400px; overflow-y: auto; padding-left: 10px;"></div>
+        <button class="btn btn-secondary" onclick="resetQuiz()" style="margin-top: 25px;">العودة لصفحة الدخول</button>
     </div>
 
     <div class="footer-credit">
         منصة الاختبارات البرمجية والذكاء الاصطناعي<br>
-        إشراف وتطوير: <span>المهندس عاصم خالد</span> | تواصل واتساب : <span>01020441459</span><br>
+        إشراف وتطوير: <span>المهندس عاصم خالد</span> | تواصل واتساب وخط ساخن: <span>01020441459</span><br>
         جميع الحقوق محفوظة © 2026
     </div>
 </div>
 
 <script>
-    const defaultExams = [
-        {
-            code: "PY101",
-            title: "امتحان أساسيات بايثون",
-            questions: [
-                {
-                    type: "mcq",
-                    question: "ما هي لغة البرمجة الأساسية المستخدمة عادة في الذكاء الاصطناعي وتحليل البيانات؟",
-                    options: ["Python", "HTML", "CSS", "C++"],
-                    answer: 0,
-                    marks: 5
-                },
-                {
-                    type: "essay",
-                    question: "اذكر باختصار الفرق الأساسي بين لغات البرمجة المفسرة والمترجمة؟",
-                    modelAnswer: "اللغات المترجمة تُحول بالكامل لآلة قبل التنفيذ، والمفسرة تُنَفذ سطر بسطر.",
-                    marks: 10
-                }
-            ]
-        }
-    ];
+    const firebaseConfig = {
+        apiKey: "AIzaSyBLyNhDKe5c2Xk4SkLaMerAKyTGhDGCq28",
+        authDomain: "asemquizplatform-fae60.firebaseapp.com",
+        projectId: "asemquizplatform-fae60",
+        storageBucket: "asemquizplatform-fae60.firebasestorage.app",
+        messagingSenderId: "981777833668",
+        appId: "1:981777833668:web:0757d770e064d408e8b391",
+        measurementId: "G-L9XJMZJCVT"
+    };
 
-    let exams = JSON.parse(localStorage.getItem('asem_exams_v1')) || defaultExams;
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
     let activeExam = null;
-    let examQuestions = []; // الأسئلة بعد الخلط العشوائي
+    let examQuestions = [];
     let currentQuestionIndex = 0;
     let earnedMarks = 0;
     let totalExamMarks = 0;
     let selectedOption = null;
     let studentName = "";
     let userAnswers = [];
-    let timer;
-    let timeLeft = 35;
+    let examTimer;
+    let totalSecondsLeft = 0;
     let tabSwitchCount = 0;
+    let isExamFinished = false;
 
-    // رصد محاولات الغش (مغادرة التبويب)
     document.addEventListener("visibilitychange", () => {
-        if (document.hidden && document.getElementById('quiz-screen').style.display === 'block') {
+        if (document.hidden && document.getElementById('quiz-screen').style.display === 'block' && !isExamFinished) {
             tabSwitchCount++;
             const warning = document.getElementById('warning-box');
             warning.style.display = 'block';
@@ -251,48 +266,102 @@
         return arr;
     }
 
+    function formatTime(seconds) {
+        const safeSec = Math.max(0, seconds);
+        const mins = Math.floor(safeSec / 60);
+        const secs = safeSec % 60;
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
     function startQuiz() {
         const nameInput = document.getElementById('student-name').value.trim();
         const codeInput = document.getElementById('exam-code-input').value.trim().toUpperCase();
+        const startBtn = document.getElementById('start-btn');
 
         if(!nameInput) { alert("من فضلك أدخل اسمك الثلاثي!"); return; }
         if(!codeInput) { alert("من فضلك أدخل كود الاختبار!"); return; }
 
-        const foundExam = exams.find(ex => ex.code === codeInput);
-        if(!foundExam) { alert("كود الاختبار غير صحيح!"); return; }
+        startBtn.disabled = true;
+        startBtn.innerText = "جاري التحقق من الامتحان...";
 
-        activeExam = foundExam;
-        studentName = nameInput;
-        currentQuestionIndex = 0;
-        earnedMarks = 0;
-        userAnswers = [];
-        tabSwitchCount = 0;
+        db.collection("exams").where("code", "==", codeInput).get()
+            .then((querySnapshot) => {
+                startBtn.disabled = false;
+                startBtn.innerText = "دخول وبدء الاختبار";
 
-        // حساب الدرجة الكلية للاختبار وخلط الأسئلة عشوائياً لكل طالب
-        totalExamMarks = 0;
-        activeExam.questions.forEach(q => { totalExamMarks += (q.marks || 5); });
-        examQuestions = shuffleArray(activeExam.questions);
-        
-        document.getElementById('login-screen').style.display = 'none';
-        document.getElementById('quiz-screen').style.display = 'block';
-        document.getElementById('warning-box').style.display = 'none';
-        loadQuestion();
+                if (querySnapshot.empty) {
+                    alert("كود الاختبار غير صحيح أو غير موجود!");
+                    return;
+                }
+
+                const foundExam = querySnapshot.docs[0].data();
+                if (foundExam.isActive === false) {
+                    alert("هذا الاختبار متوقف حالياً من قِبل المشرف.");
+                    return;
+                }
+
+                if (!foundExam.questions || foundExam.questions.length === 0) {
+                    alert("هذا الاختبار لا يحتوي على أسئلة بعد.");
+                    return;
+                }
+
+                activeExam = foundExam;
+                studentName = nameInput;
+                currentQuestionIndex = 0;
+                earnedMarks = 0;
+                userAnswers = [];
+                tabSwitchCount = 0;
+                isExamFinished = false;
+
+                totalExamMarks = 0;
+                activeExam.questions.forEach(q => { totalExamMarks += (q.marks || 5); });
+                examQuestions = shuffleArray(activeExam.questions);
+
+                const durationMinutes = activeExam.durationMinutes || 15;
+                totalSecondsLeft = durationMinutes * 60;
+                document.getElementById('time-left').innerText = formatTime(totalSecondsLeft);
+
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('quiz-screen').style.display = 'block';
+                document.getElementById('warning-box').style.display = 'none';
+
+                startExamTimer();
+                loadQuestion();
+            })
+            .catch((error) => {
+                console.error(error);
+                startBtn.disabled = false;
+                startBtn.innerText = "دخول وبدء الاختبار";
+                alert("حدث خطأ أثناء الاتصال بقاعدة البيانات. تأكد من اتصال الإنترنت.");
+            });
+    }
+
+    function startExamTimer() {
+        clearInterval(examTimer);
+        examTimer = setInterval(() => {
+            totalSecondsLeft--;
+            document.getElementById('time-left').innerText = formatTime(totalSecondsLeft);
+
+            if (totalSecondsLeft <= 0) {
+                clearInterval(examTimer);
+                alert("انتهى وقت الامتحان! سيتم تسليم إجاباتك تلقائياً.");
+                showResult();
+            }
+        }, 1000);
     }
 
     function loadQuestion() {
-        clearInterval(timer);
         const currentQ = examQuestions[currentQuestionIndex];
-        
-        timeLeft = (currentQ.type === 'essay') ? 90 : 35;
-        document.getElementById('time-left').innerText = timeLeft;
-        startTimer();
-
         selectedOption = null;
+
         document.getElementById('question-progress').innerText = `السؤال ${currentQuestionIndex + 1} من ${examQuestions.length} (درجة السؤال: ${currentQ.marks || 5})`;
         document.getElementById('question-text').innerText = currentQ.question;
-        
+
         const optionsList = document.getElementById('options-list');
         const essayContainer = document.getElementById('essay-container');
+        const nextBtn = document.getElementById('next-btn');
+
+        nextBtn.innerText = (currentQuestionIndex === examQuestions.length - 1) ? "إنهاء وتسليم الاختبار ✓" : "السؤال التالي ➔";
 
         if(currentQ.type === 'mcq') {
             optionsList.style.display = 'block';
@@ -312,26 +381,15 @@
         }
     }
 
-    function startTimer() {
-        timer = setInterval(() => {
-            timeLeft--;
-            document.getElementById('time-left').innerText = timeLeft;
-            if(timeLeft <= 0) {
-                clearInterval(timer);
-                nextQuestion();
-            }
-        }, 1000);
-    }
-
     function selectOption(index, element) {
         document.querySelectorAll('.option-item').forEach(el => el.classList.remove('selected'));
         element.classList.add('selected');
         selectedOption = index;
     }
 
-    function nextQuestion() {
-        clearInterval(timer);
+    function recordCurrentQuestionAnswer() {
         const currentQ = examQuestions[currentQuestionIndex];
+        if (!currentQ) return;
         const qMarks = currentQ.marks || 5;
 
         if(currentQ.type === 'mcq') {
@@ -343,7 +401,11 @@
             const essayText = document.getElementById('essay-answer').value.trim();
             userAnswers.push({ question: currentQ.question, type: 'essay', userAns: essayText || "لم يكتب إجابة", modelAnswer: currentQ.modelAnswer, marks: qMarks });
         }
+    }
 
+    function nextQuestion() {
+        if (isExamFinished) return;
+        recordCurrentQuestionAnswer();
         currentQuestionIndex++;
 
         if(currentQuestionIndex < examQuestions.length) {
@@ -354,43 +416,51 @@
     }
 
     function showResult() {
+        if (isExamFinished) return;
+        isExamFinished = true;
+        clearInterval(examTimer);
+
+        if (userAnswers.length < examQuestions.length && currentQuestionIndex < examQuestions.length) {
+            recordCurrentQuestionAnswer();
+        }
+
         document.getElementById('quiz-screen').style.display = 'none';
         document.getElementById('result-screen').style.display = 'block';
-        
-        const percentage = Math.round((earnedMarks / totalExamMarks) * 100);
-        document.getElementById('result-score').innerHTML = `الاختبار: ${activeExam.title}<br>الطالب: ${studentName}<br>الدرجة: ${earnedMarks} من ${totalExamMarks} (${percentage}%)`;
 
-        // حفظ النتيجة في التخزين المحلي لتظهر في لوحة التحكم
-        let allResults = JSON.parse(localStorage.getItem('asem_student_results')) || [];
-        allResults.push({
+        const percentage = totalExamMarks > 0 ? Math.round((earnedMarks / totalExamMarks) * 100) : 0;
+        document.getElementById('result-score').innerHTML = `الاختبار: ${activeExam.title}<br>الطالب: ${studentName}<br>الدرجة النهائية: ${earnedMarks} من ${totalExamMarks} (${percentage}%)`;
+
+        const resultData = {
             examCode: activeExam.code,
             examTitle: activeExam.title,
             studentName: studentName,
             earnedMarks: earnedMarks,
             totalMarks: totalExamMarks,
             percentage: percentage,
-            answers: userAnswers,
             date: new Date().toLocaleString()
+        };
+
+        db.collection("results").add(resultData).catch((e) => {
+            console.error("Error saving result: ", e);
         });
-        localStorage.setItem('asem_student_results', JSON.stringify(allResults));
-        
-        let reviewHtml = "<h4>مراجعة الإجابات:</h4>";
+
+        let reviewHtml = "<h4 style='color:var(--primary); margin-bottom:15px;'>مراجعة الإجابات:</h4>";
         userAnswers.forEach((ans, i) => {
             if(ans.type === 'mcq') {
                 const isCorrect = ans.userAns === ans.correctAns;
                 reviewHtml += `
-                    <div style="background: ${isCorrect ? '#e8f8f5' : '#ffadad44'}; padding: 10px; border-radius: 6px; margin-bottom: 8px; font-size: 14px;">
+                    <div style="background: ${isCorrect ? '#f0fdf4' : '#fef2f2'}; border: 1px solid ${isCorrect ? '#bbf7d0' : '#fecaca'}; padding: 12px; border-radius: 10px; margin-bottom: 10px; font-size: 14px;">
                         <strong>سؤال ${i+1}:</strong> ${ans.question}<br>
                         إجابتك: ${ans.userAns !== null ? ans.options[ans.userAns] : 'لم تجب'} ${isCorrect ? '✅' : '❌'}<br>
-                        ${!isCorrect ? `الإجابة الصحيحة: <span style="color: var(--success);">${ans.options[ans.correctAns]}</span>` : ''}
+                        ${!isCorrect ? `الإجابة الصحيحة: <span style="color: var(--success); font-weight:bold;">${ans.options[ans.correctAns]}</span>` : ''}
                     </div>
                 `;
             } else {
                 reviewHtml += `
-                    <div style="background: #fcf3cf44; padding: 10px; border-radius: 6px; margin-bottom: 8px; font-size: 14px;">
+                    <div style="background: #fffbeb; border: 1px solid #fde68a; padding: 12px; border-radius: 10px; margin-bottom: 10px; font-size: 14px;">
                         <strong>سؤال ${i+1} (مقالي):</strong> ${ans.question}<br>
-                        إجابتك: ${ans.userAns}<br>
-                        <strong style="color: #e67e22;">نموذج الإجابة:</strong> ${ans.modelAnswer}
+                        إجابتك: <span style="color:#334155; font-weight:600;">${ans.userAns}</span><br>
+                        <strong style="color: var(--accent);">نموذج الإجابة:</strong> ${ans.modelAnswer}
                     </div>
                 `;
             }
@@ -399,6 +469,7 @@
     }
 
     function resetQuiz() {
+        clearInterval(examTimer);
         document.getElementById('result-screen').style.display = 'none';
         document.getElementById('login-screen').style.display = 'block';
         document.getElementById('student-name').value = "";
